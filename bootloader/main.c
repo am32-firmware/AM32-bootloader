@@ -212,8 +212,14 @@ static void bl_led_update(void)
 
 #else
 #if BOARD_FLASH_SIZE == 32
+#ifdef MCU_G051
+// G051 has 2K erase pages and a distinct device/layout identifier.
+#define EEPROM_START_ADD (MCU_FLASH_START+0x7800)
+#define FLASH_SIZE_CODE 0x51
+#else
 #define EEPROM_START_ADD (MCU_FLASH_START+0x7c00)
 #define FLASH_SIZE_CODE 0x1f
+#endif
 #define ADDRESS_SHIFT 0
 
 #elif BOARD_FLASH_SIZE == 64

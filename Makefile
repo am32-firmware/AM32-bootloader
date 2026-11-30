@@ -21,7 +21,7 @@ ROOT := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 include $(ROOT)/make/tools.mk
 
 # MCU builds, if with _xxK then adds build with given flash size
-MCU_BUILDS := E230 F031 F051 F415 F415_128K F421 G071 G071_64K L431 L431_128K G431 V203 L431_CAN F415_CAN G431_CAN A153 SITL_CAN
+MCU_BUILDS := E230 F031 F051 F415 F415_128K F421 G051_32K G051_64K G071 G071_64K L431 L431_128K G431 V203 L431_CAN F415_CAN G431_CAN A153 SITL_CAN
 
 # we support bootloader comms on a list of possible pins
 BOOTLOADER_PINS = PB4 PA2 PA6 PA15 PA0 PB2
@@ -206,7 +206,7 @@ $(eval SRC_DRONECAN := $(if $(call has_can_suffix,$(1)),$(SRC_DRONECAN_$(MCU))))
 -include $(BLU_DEP_FILE)
 
 $(ELF_FILE): CFLAGS_BL := $$(MCU_$(MCU)) $$(CFLAGS_$(MCU)) $$(if $$(CFLAGS_BASE_$(MCU)),$$(CFLAGS_BASE_$(MCU)),$$(CFLAGS_BASE)) -DBOOTLOADER -DUSE_$(PIN) $(if $(BOARD),-D$(BOARD)) $(EXTRA_CFLAGS) -DAM32_MCU=\"$(MCU)\" $$(CFLAGS_DRONECAN)
-$(ELF_FILE): LDFLAGS_BL := $$(if $$(LDFLAGS_COMMON_$(MCU)),$$(LDFLAGS_COMMON_$(MCU)),$$(LDFLAGS_COMMON)) $$(LDFLAGS_$(MCU)) $(if $(NATIVE_$(MCU)),,-T$(xLDSCRIPT))
+$(ELF_FILE): LDFLAGS_BL := $$(if $$(LDFLAGS_COMMON_$(MCU)),$$(LDFLAGS_COMMON_$(MCU)),$$(LDFLAGS_COMMON)) $$(LDFLAGS_$(MCU)) $(if $(filter-out $(MCU),$(BUILD)),$(LDFLAGS_$(BUILD))) $(if $(NATIVE_$(MCU)),,-T$(xLDSCRIPT))
 $(ELF_FILE): $$(SRC_$(MCU)_BL) $$(SRC_BL) $$(SRC_DRONECAN)
 	$$(QUIET)echo building bootloader for $(BUILD) with pin $(PIN)
 	$$(QUIET)$$(MKDIR) -p $(OBJ)
@@ -217,13 +217,13 @@ $(ELF_FILE): $$(SRC_$(MCU)_BL) $$(SRC_BL) $$(SRC_DRONECAN)
 # arm-none-eabi-size (run over obj/*.elf in CI) cannot read
 $(if $(NATIVE_$(MCU)),,	$$(QUIET)$$(CP) -f $$@ $$(OBJ)$$(DSEP)debug.elf
 	$$(QUIET)$$(CP) -f $$(SVD_$(MCU)) $$(OBJ)/debug.svd
-	$$(QUIET)$$(CP) -f Mcu$(DSEP)$(call lc,$(MCU))$(DSEP)openocd.cfg $$(OBJ)$$(DSEP)openocd.cfg > $$(NUL))
+	$$(QUIET)$$(CP) -f $$(HAL_FOLDER_$(MCU))/openocd.cfg $$(OBJ)$$(DSEP)openocd.cfg > $$(NUL))
 
 $(H_FILE): $(BIN_FILE)
 	$$(QUIET)python3 bl_update/make_binheader.py $(BIN_FILE) $(H_FILE)
 
 $(BLU_ELF_FILE): CFLAGS_BLU := -DAM32_MCU=\"$(MCU)\" $$(MCU_$(MCU)) $$(CFLAGS_$(MCU)) $$(CFLAGS_BASE) -DBOOTLOADER -DUSE_$(PIN) $(if $(BOARD),-D$(BOARD)) $(EXTRA_CFLAGS) -DBL_TRANSITION=0 -Wno-unused-variable -Wno-unused-function
-$(BLU_ELF_FILE): LDFLAGS_BLU := $$(LDFLAGS_COMMON) $$(LDFLAGS_$(MCU)) -T$(xBLU_LDSCRIPT)
+$(BLU_ELF_FILE): LDFLAGS_BLU := $$(LDFLAGS_COMMON) $$(LDFLAGS_$(MCU)) $(if $(filter-out $(MCU),$(BUILD)),$(LDFLAGS_$(BUILD))) -T$(xBLU_LDSCRIPT)
 $(BLU_ELF_FILE): $$(SRC_$(MCU)_BL) $$(SRC_BLU) $(H_FILE)
 	$$(QUIET)echo building bootloader updater for $(BUILD) with pin $(PIN)
 	$$(QUIET)$$(MKDIR) -p $(OBJ)

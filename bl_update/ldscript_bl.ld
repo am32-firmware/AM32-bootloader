@@ -5,15 +5,16 @@
 /* Entry Point */
 ENTRY(Reset_Handler)
 
-_estack = 0x20001000;    /* end of RAM */
+_estack = ORIGIN(RAM) + LENGTH(RAM);    /* end of RAM */
 _Min_Heap_Size = 0x200;      /* required amount of heap  */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
 /* Specify the memory areas */
 MEMORY
 {
-FLASH (rx)      : ORIGIN = 0x08001000, LENGTH = 32K
-RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = 4K
+/* G051 reserves 4K for the bootloader and the last 2K for EEPROM. */
+FLASH (rx)      : ORIGIN = 0x08001000, LENGTH = DEFINED(BOARD_FLASH_BYTES) ? BOARD_FLASH_BYTES - 4K - 2K : 32K
+RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = DEFINED(BOARD_RAM_BYTES) ? BOARD_RAM_BYTES : 4K
 }
 
 /* Define output sections */
