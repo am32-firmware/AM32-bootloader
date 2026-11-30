@@ -7,17 +7,24 @@
 #pragma once
 
 /*
-  36k ram
+  G071 has 36k RAM; G051 overrides this with 18k.
  */
 #define RAM_BASE 0x20000000
-#define RAM_SIZE 36*1024
+#ifndef BOARD_RAM_SIZE
+#define BOARD_RAM_SIZE 36
+#endif
+#define RAM_SIZE (BOARD_RAM_SIZE*1024)
 
 /*
   some boards have 128k flash, some have 64k flash. We default to 128 and
   override in the Makefile for the 64K build
  */
 #ifndef BOARD_FLASH_SIZE
+#ifdef MCU_G051
+#error "G051 requires an explicit 32K or 64K build"
+#else
 #define BOARD_FLASH_SIZE 128
+#endif
 #endif
 
 #define GPIO_PIN(n) (1U<<(n))

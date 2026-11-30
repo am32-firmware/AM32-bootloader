@@ -5,7 +5,7 @@
 /* Entry Point */
 ENTRY(Reset_Handler)
 
-_estack = 0x20001000;    /* end of RAM */
+_estack = ORIGIN(RAM) + LENGTH(RAM);    /* end of RAM */
 _Min_Heap_Size = 0x200;      /* required amount of heap  */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
@@ -14,8 +14,12 @@ MEMORY
 {
 FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 4K-32
 DEVINFO (r)     : ORIGIN = ORIGIN(FLASH)+LENGTH(FLASH), LENGTH = 32
-RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = 4K
+RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = DEFINED(BOARD_RAM_BYTES) ? BOARD_RAM_BYTES : 4K
 }
+
+/* The device flash includes the 4K bootloader, application and EEPROM. */
+_device_flash_size = DEFINED(BOARD_FLASH_BYTES) ? BOARD_FLASH_BYTES : LENGTH(FLASH) + LENGTH(DEVINFO);
+ASSERT(LENGTH(FLASH) + LENGTH(DEVINFO) <= _device_flash_size, "Bootloader exceeds device flash")
 
 /* Define output sections */
 SECTIONS
