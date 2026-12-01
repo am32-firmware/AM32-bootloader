@@ -27,9 +27,13 @@ if not exist "%UNZIP_DIR%" (
     mkdir "%UNZIP_DIR%"
 )
 
+set SDK_GCC=%UNZIP_DIR%\tools\windows\xpack-arm-none-eabi-gcc-10.3.1-2.3\bin\arm-none-eabi-gcc.exe
+if exist "%SDK_GCC%" del "%SDK_GCC%"
+
 echo Unpacking windows-tools.zip to %UNZIP_DIR%...
-powershell -Command "Expand-Archive -Path '%DOWNLOAD_DIR%\windows-tools.zip' -Force -DestinationPath '%UNZIP_DIR%'"
-if %errorlevel% neq 0 (
+"%SystemRoot%\System32\tar.exe" -xf "%DOWNLOAD_DIR%\windows-tools.zip" -C "%UNZIP_DIR%"
+REM tar.exe fails on two non-ASCII names in the zip, so check for the compiler instead of its status
+if not exist "%SDK_GCC%" (
     echo Failed to unpack windows-tools.zip
     exit /b 1
 )
@@ -37,7 +41,7 @@ if %errorlevel% neq 0 (
 REM Copy .vscode/settings.json.windows to .vscode/settings.json
 if exist .vscode\settings.json.windows (
     copy /Y .vscode\settings.json.windows .vscode\settings.json
-    if %errorlevel% neq 0 (
+    if errorlevel 1 (
         echo Failed to copy .vscode\settings.json.windows to .vscode\settings.json
         exit /b 1
     )
