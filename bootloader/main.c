@@ -1278,6 +1278,9 @@ int main(void)
   update_EEPROM();
 #endif
 
+#ifdef MCU_SITL
+  fprintf(stderr, "SITL: ready for 4way input\n");
+#endif
   while (1) {
     receiveBuffer();
 
