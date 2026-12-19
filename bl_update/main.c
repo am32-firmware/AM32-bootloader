@@ -15,7 +15,7 @@
 
 #include <string.h>
 
-#if defined(MCXA153)
+#if defined(MCXA13X)
 #define GPIO_PORT_TYPE PORT_Type*
 #else
 #define GPIO_PORT_TYPE typeof(GPIOA)
@@ -30,11 +30,11 @@ static uint32_t input_pin;
 #endif
 
 #if !DRONECAN_SUPPORT
-#ifdef MCXA153
+#ifdef MCXA13X
 #define FIRMWARE_RELATIVE_START 0x4000
 #else
 #define FIRMWARE_RELATIVE_START 0x1000
-#endif // MCXA153
+#endif // MCXA13X
 #else
 
 #define FIRMWARE_RELATIVE_START 0x4000
@@ -132,6 +132,7 @@ static uint32_t eeprom_address(const uint8_t *base, uint32_t len)
   }
   switch (deviceInfo[4]) {
   case 0x1f: return MCU_FLASH_START + 0x7c00;  // 32k layout
+  case 0x51: return MCU_FLASH_START + 0x7800;  // G051: 32k, 2k erase pages
   case 0x35: return MCU_FLASH_START + 0xf800;  // 64k layout
   case 0x2b: return MCU_FLASH_START + 0x1f800; // 128k layout
   }

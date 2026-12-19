@@ -65,7 +65,7 @@
 #ifndef FIRMWARE_RELATIVE_START
 // note: DRONECAN_SUPPORT is always defined (0 or 1) by the build, so test its
 // value rather than defined(), to match the convention used elsewhere
-#if defined(MCXA153) || DRONECAN_SUPPORT
+#if defined(MCXA13X) || DRONECAN_SUPPORT
 #define FIRMWARE_RELATIVE_START 0x4000
 #else
 #define FIRMWARE_RELATIVE_START 0x1000
@@ -212,8 +212,14 @@ static void bl_led_update(void)
 
 #else
 #if BOARD_FLASH_SIZE == 32
+#ifdef MCU_G051
+// G051 has 2K erase pages and a distinct device/layout identifier.
+#define EEPROM_START_ADD (MCU_FLASH_START+0x7800)
+#define FLASH_SIZE_CODE 0x51
+#else
 #define EEPROM_START_ADD (MCU_FLASH_START+0x7c00)
 #define FLASH_SIZE_CODE 0x1f
+#endif
 #define ADDRESS_SHIFT 0
 
 #elif BOARD_FLASH_SIZE == 64
@@ -1272,6 +1278,9 @@ int main(void)
   update_EEPROM();
 #endif
 
+#ifdef MCU_SITL
+  fprintf(stderr, "SITL: ready for 4way input\n");
+#endif
   while (1) {
     receiveBuffer();
 

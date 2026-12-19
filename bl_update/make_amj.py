@@ -25,13 +25,14 @@ default_flash_sizes = {
     "F031" : 32,
     "F051" : 32,
     "G071" : 128,
+    "G051" : 32,
     "E230" : 32,
     "F415" : 32,
     "F421" : 32,
     "L431" : 64,
     "G431" : 64,
     "V203" : 64,
-    "A153" : 128,
+    "A13X" : 128,
 }
 
 bname = os.path.basename(args.hex)
@@ -67,7 +68,7 @@ elif can:
 else:
     flash_size = "%uK" % default_flash_sizes[MCU]
 
-if not MCU in 'E230 F031 F051 F415 F415_128K F421 G071 G071_64K L431 L431_128K G431 V203 A153'.split():
+if not MCU in 'E230 F031 F051 F415 F415_128K F421 G051 G071 G071_64K L431 L431_128K G431 V203 A13X'.split():
     print(f"Bad MCU {MCU}")
     sys.exit(1)
 

@@ -67,6 +67,8 @@ class Bootloader(object):
                 if os.path.exists(f):
                     os.remove(f)
         self.log = open(log, 'ab')
+        self.log_name = log
+        self.log_start = self.log.tell()
         self.proc = subprocess.Popen(
             [args.bootloader, '--eeprom', 'bl_ee.bin',
              '--input-port', str(args.port)] + list(blargs),
@@ -84,6 +86,24 @@ class Bootloader(object):
             time.sleep(0.02)
         return None
 
+    def wait_started(self, timeout=10.0):
+        '''wait for the input port and the end of startup pin sampling'''
+        deadline = time.monotonic() + timeout
+        while self.proc.poll() is None:
+            with open(self.log_name, 'rb') as f:
+                f.seek(self.log_start)
+                log = f.read()
+                if b'bootloader input on udp port' in log and b'ready for 4way input' in log:
+                    return
+            if time.monotonic() >= deadline:
+                self.stop()
+                raise TimeoutError('bootloader not ready for 4way input on UDP port %d within %gs (see %s)'
+                                   % (self.args.port, timeout, self.log_name))
+            time.sleep(0.01)
+        self.stop()
+        raise RuntimeError('bootloader exited during startup with status %d (see %s)'
+                           % (self.proc.returncode, self.log_name))
+
     def stop(self):
         if self.proc.poll() is None:
             self.proc.kill()
@@ -94,16 +114,33 @@ class Bootloader(object):
 def fourway_session(args, blargs=('--can-uri', 'none', '--line', 'high')):
     import sitl_fourway as fw
     bl = Bootloader(args, blargs)
+    bl.wait_started()
     f = fw.FourWay(udp_port=args.port)
-    time.sleep(0.3)
     return bl, f
+
+
+def fourway_connect(f, timeout=4.0):
+    '''retry, as a probe can still be lost while the bootloader starts'''
+    deadline = time.time() + timeout
+    retried = False
+    while True:
+        info = f.connect(timeout=0.5)
+        if info is not None:
+            if retried:
+                # A late reply may have satisfied the retry.
+                time.sleep(0.5)
+                f.port.flush_serial()
+            return info
+        if time.time() >= deadline:
+            return None
+        retried = True
 
 
 def test_fourway(args):
     import sitl_fourway as fw
     print('--- 4way protocol')
     bl, f = fourway_session(args)
-    info = f.connect(timeout=4.0)
+    info = fourway_connect(f)
     check('4way device info', info is not None and info[0:3] == b'471'
           and info[7] == 3, info.hex() if info else 'no reply')
     dv = f.read_devinfo_struct()
@@ -148,10 +185,10 @@ def test_determinism(args):
     def one_run():
         bl = Bootloader(args, ('--can-uri', 'none', '--line', 'high',
                                '--speedup', '5'))
+        bl.wait_started()
         f = fw.FourWay(udp_port=args.port)
-        time.sleep(0.3)
         stream = b''
-        info = f.connect(timeout=4.0)
+        info = fourway_connect(f)
         stream += info or b''
         ee = f.read_flash(64, addr16=fw.ADDR_MAGIC_EEPROM)
         stream += ee or b''
@@ -212,7 +249,7 @@ def test_fourway_keeps_resident(args):
     print('--- 4way session keeps bootloader resident')
     import sitl_fourway as fw
     bl, f = fourway_session(args)
-    ok = f.connect(timeout=4.0) is not None
+    ok = fourway_connect(f) is not None
     t0 = time.time()
     alive = True
     while time.time() - t0 < 3.0:
@@ -237,7 +274,7 @@ def test_dronecan(args):
 
     # mark the eeprom as a DroneCAN ESC with a fixed node id
     bl, f = fourway_session(args)
-    assert f.connect(timeout=4.0) is not None
+    assert fourway_connect(f) is not None
     ee = bytearray(f.read_flash(200, addr16=fw.ADDR_MAGIC_EEPROM))
     ee[0] = 0x01
     ee[46] = 5

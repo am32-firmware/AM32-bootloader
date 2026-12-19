@@ -15,9 +15,9 @@ jobs:
         os: [ubuntu-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -32,7 +32,7 @@ jobs:
         run: python3 Mcu/sitl/test/seed_test.py --bootloader obj/AM32_SITL_BOOTLOADER_PB4_CAN_*.elf --can-uri mcast:8
 
       - name: Get protocol tools from ESCSim
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: am32-firmware/ESCSim
           path: escsim
@@ -55,7 +55,7 @@ jobs:
 
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sitl-bootloader-test-log-${{ matrix.os }}
           path: sitl_test_run/bl_test.log
@@ -63,9 +63,10 @@ jobs:
   cygwin-bootloader-tests:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cygwin/cygwin-install-action@v4
+      - uses: actions/checkout@v7
+      - uses: cygwin/cygwin-install-action@v7
         with:
+          install-dir: C:\cygwin
           packages: gcc-core make python3 git
       - name: Build and test Cygwin bootloader
         shell: C:\cygwin\bin\bash.exe --noprofile --norc -o igncr -eo pipefail '{0}'

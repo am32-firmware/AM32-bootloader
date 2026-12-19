@@ -31,6 +31,23 @@ environment is setup correctly you should be able to tab complete the
 available targets. Otherwise you can run "make targets" to see the
 available build targets.
 
+The G051_32K and G051_64K targets share the G071 startup, CMSIS and driver
+files. Both use 18 KB RAM and reserve the final 2 KB erase page for EEPROM:
+
+| Target | Flash | EEPROM offset | deviceInfo layout identifier |
+| --- | --- | --- | --- |
+| G051_32K | 32 KB | 0x7800 | 0x51 |
+| G051_64K | 64 KB | 0xF800 | 0x35 (same as G071_64K) |
+
+Configurators must recognize 0x51 as the G051 32 KB layout. The 64 KB
+variant shares the existing 0x35 layout identifier with G071_64K. Both use
+unshifted addresses; protocol v3 deviceInfo also reports the EEPROM address directly.
+The bootloader retains its 4 KB reservation and the application starts at
+0x08001000. For example, build the PA2 variant with
+`make AM32_G051_BOOTLOADER_PA2_32K`, or its updater with
+`make AM32_G051_BL_UPDATER_PA2_32K`. Use the `_64K` suffix for the 64 KB
+variant. Updater metadata uses MCU name `G051` and the selected flash size.
+
 Bootloader Updaters
 -------------------
 

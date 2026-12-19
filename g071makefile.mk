@@ -1,9 +1,9 @@
-MCU := G071
+MCU := $(if $(G0_MCU),$(G0_MCU),G071)
 PART := STM32G071xx
 
 MCU_LC := $(call lc,$(MCU))
 
-HAL_FOLDER_$(MCU) := $(HAL_FOLDER)/$(MCU_LC)
+HAL_FOLDER_$(MCU) := $(HAL_FOLDER)/g071
 
 MCU_$(MCU) := -mcpu=cortex-m0 -mthumb
 LDSCRIPT_$(MCU) := $(wildcard $(HAL_FOLDER_$(MCU))/*.ld)
