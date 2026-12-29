@@ -48,21 +48,6 @@ The bootloader retains its 4 KB reservation and the application starts at
 `make AM32_G051_BL_UPDATER_PA2_32K`. Use the `_64K` suffix for the 64 KB
 variant. Updater metadata uses MCU name `G051` and the selected flash size.
 
-MCXA13x builds
---------------
-
-| MCU | Bootloader target | Updater target | Initial stack pointer |
-| --- | --- | --- | --- |
-| MCXA133 | `AM32_A13X_BOOTLOADER_PB2` | `AM32_A13X_BL_UPDATER_PB2` | `0x20006000` |
-| MCXA132 | `AM32_A13X_BOOTLOADER_PB2_64K` | `AM32_A13X_BL_UPDATER_PB2_64K` | `0x20004000` |
-
-For MCXA132, run `make AM32_A13X_BOOTLOADER_PB2_64K` and pair it with
-`MR_ESC_SINGLE_64K_A13X`. The `_64K` suffix denotes 64 KiB flash. Both
-variants start the application at `0x4000` and store settings at `0xE000`.
-The MCXA132 bootloader checks the initial stack pointer against its 16 KiB
-SRAM limit before jumping to the application. This check happens after
-programming. Select the matching application and updater before flashing.
-
 Bootloader Updaters
 -------------------
 
