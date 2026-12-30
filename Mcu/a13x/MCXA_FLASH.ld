@@ -5,7 +5,6 @@
 /* Entry Point */
 ENTRY(ResetISR)
 
-_estack = 0x20001000;    /* end of RAM */
 _Min_Heap_Size = 0x200;      /* required amount of heap  */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
@@ -15,10 +14,13 @@ MEMORY
 	PROGRAM_FLASH	(rx)   	: ORIGIN = 0x0, LENGTH = 0x4000 - 32	/* 16K bytes for bootloader */
 	DEVINFO 		(r) 	: ORIGIN = ORIGIN(PROGRAM_FLASH) + LENGTH(PROGRAM_FLASH), LENGTH = 32 
 	EEPROM			(rx)	: ORIGIN = 0x10000 - 0x2000, LENGTH = 0x2000
-  	SRAM 			(rwx)	: ORIGIN = 0x20000000, LENGTH = 0x6000 /* 24K bytes (alias RAM) */  
-  	SRAMX0 			(rwx) 	: ORIGIN = 0x4000000, LENGTH = 0x2000 /* 8K bytes (alias RAM2) */  
-  	SRAMX1 			(rwx) 	: ORIGIN = 0x4002000, LENGTH = 0x1000 /* 4K bytes (alias RAM3) */  
+	/* MCXA132 has no SRAMX. Keep the regions empty for the shared section table. */
+	SRAM   (rwx) : ORIGIN = 0x20000000, LENGTH = DEFINED(MCXA132) ? 0x4000 : 0x6000
+	SRAMX0 (rwx) : ORIGIN = 0x04000000, LENGTH = DEFINED(MCXA132) ? 0 : 0x2000
+	SRAMX1 (rwx) : ORIGIN = 0x04002000, LENGTH = DEFINED(MCXA132) ? 0 : 0x1000
 }
+
+_estack = ORIGIN(SRAM) + LENGTH(SRAM);
 
 /* Define output sections */
 SECTIONS

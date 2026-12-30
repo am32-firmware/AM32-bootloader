@@ -13,6 +13,15 @@ MCU_$(MCU) := -mcpu=cortex-m33+nodsp -mthumb
 $(MCU)_LDSCRIPT := Mcu/a13x/MCXA_FLASH.ld
 $(MCU)_LDSCRIPT_BLU := Mcu/a13x/MCXA_FLASH_blu.ld
 
+# MCXA132 shares the A133 peripheral headers but has only 16 KiB of SRAM.
+# Apply the same layout to the bootloader and its updater.
+CFLAGS_A13X_64K := -DRAM_LIMIT_KB=16
+LDFLAGS_A13X_64K := -Wl,--defsym=MCXA132=1
+
+# A parallel build must have one writer for the shared VS Code files.
+# Prefer the original build unless a 64K image was explicitly requested.
+DEBUG_BUILD_$(MCU) := $(if $(filter AM32_A13X_%_64K,$(MAKECMDGOALS)),A13X_64K,A13X)
+
 SRC_BASE_DIR_$(MCU) := \
 	$(HAL_FOLDER_$(MCU))/Startup \
 	$(HAL_FOLDER_$(MCU))/Drivers/src
